@@ -1,28 +1,26 @@
 #!/usr/bin/env python3
 # Ultralytics 🚀 AGPL-3.0 License - https://ultralytics.com/license
 
-"""Switch / indicator-light state detector demo.
+"""开关 / 指示灯状态检测示例。
 
-The detector runs ``weights/det_switch_light_261118.pt`` on a switch cabinet
-image and reports every switch / indicator in reading order (left-to-right and
-top-to-bottom).  Rows are grouped by box top-left ``y`` with a 50-pixel
-tolerance defined at 1080p and scaled to the input image height.
+该检测器在开关柜图片上运行 ``weights/det_switch_light_261118.pt``，并按
+从左到右、从上到下的阅读顺序输出每个开关 / 指示灯。检测框按左上角 ``y``
+值分行，行高容差为 1080p 下的 50 像素，并按输入图像高度缩放。
 
-A switch (``switch1`` ... ``switch6``) owns the ``switch_handle_head`` and
-``switch_handle_tail`` boxes whose centers fall inside its box.  When both are
-found, the angle between the head-to-tail center line and the positive x-axis
-is computed in image coordinates (positive ``y`` points down, range ``0`` to
-``360`` degrees).  ``values`` holds one value per reported object in reading
-order:
+开关（``switch1`` ... ``switch6``）会关联中心点落在其检测框内的
+``switch_handle_head`` 和 ``switch_handle_tail`` 检测框。两者都存在时，
+以图像坐标系（``y`` 轴向下）计算 head 到 tail 中心点连线与 x 轴正方向的
+夹角，角度范围为 ``0`` 到 ``360`` 度。``values`` 按阅读顺序为每个输出
+目标保存一个值：
 
-* switch - handle angle in degrees, or ``-1`` when head/tail are missing
-* indicator light - ``1`` for ``-on``/``_on``, ``0`` for ``-off``/``_off``, ``-1`` otherwise
+* 开关 - 手柄角度（度）；缺少 head/tail 时为 ``-1``
+* 指示灯 - ``-on``/``_on`` 为 ``1``，``-off``/``_off`` 为 ``0``，其他为 ``-1``
 
-Handle boxes are used to compute the switch angle and are not reported as
-separate objects.  For a detector result, ``objs`` is sorted in the same
-reading order as ``values``, so ``objs[i]`` corresponds to ``values[i]``.
+head/tail 检测框仅用于计算开关角度，不作为独立目标输出。检测结果的
+``objs`` 与 ``values`` 使用相同的阅读顺序，因此 ``objs[i]`` 对应
+``values[i]``。
 
-Examples:
+示例：
     python demos/switch_detecter.py
     python demos/switch_detecter.py --source path/to/cabinet.jpg
     python demos/switch_detecter.py --source path/to/cabinet.jpg --show
@@ -48,7 +46,7 @@ if str(ROOT) not in sys.path:
 from ultralytics import YOLO
 
 DEFAULT_WEIGHTS = ROOT / "weights" / "det_switch_light_261118.pt"
-DEFAULT_IMGSZ = (768, 1280)  # (height, width) for inference and export
+DEFAULT_IMGSZ = (768, 1280)  # 推理和导出的 (高, 宽)
 DEFAULT_CONF = 0.5
 ROW_Y_THRESHOLD_PER_1080P = 50
 STATE_ON = 1
@@ -57,7 +55,7 @@ STATE_UNKNOWN = -1
 SWITCH_LABELS = {f"switch{index}" for index in range(1, 7)}
 HANDLE_HEAD_LABEL = "switch_handle_head"
 HANDLE_TAIL_LABEL = "switch_handle_tail"
-HANDLE_INSIDE_MARGIN = 0.05  # expand the switch box by 5% when looking for handle centers
+HANDLE_INSIDE_MARGIN = 0.05  # 查找手柄中心点时，将开关框向外扩展 5%
 IMAGE_SUFFIXES = {".bmp", ".jpeg", ".jpg", ".png", ".tif", ".tiff", ".webp"}
 VIDEO_SUFFIXES = {".avi", ".m4v", ".mkv", ".mov", ".mp4", ".mpeg", ".mpg", ".ts", ".wmv"}
 
@@ -101,7 +99,7 @@ def _normalize_names_map(names_map: Any) -> dict[int, str]:
 
 
 def _state_from_label(label: str) -> tuple[int, str]:
-    """Parse the indicator-light state encoded in a YOLO class name."""
+    """解析 YOLO 类别名中编码的指示灯状态。"""
     label_key = label.strip().lower()
     if label_key.endswith(("-on", "_on")):
         return STATE_ON, "on"
@@ -111,13 +109,13 @@ def _state_from_label(label: str) -> tuple[int, str]:
 
 
 def _center_point(xyxy: Iterable[Any]) -> tuple[float, float]:
-    """Return the center of an ``[x1, y1, x2, y2]`` box."""
+    """返回 ``[x1, y1, x2, y2]`` 检测框的中心点。"""
     x1, y1, x2, y2 = [float(value) for value in xyxy]
     return (x1 + x2) / 2.0, (y1 + y2) / 2.0
 
 
 def _point_in_box(point: tuple[float, float], xyxy: Iterable[Any], margin: float = 0.0) -> bool:
-    """Check whether a point lies inside a box, optionally expanded by a size-relative margin."""
+    """判断点是否位于检测框内，可通过相对边长的外边距扩展检测框。"""
     x1, y1, x2, y2 = [float(value) for value in xyxy]
     pad_x = (x2 - x1) * margin
     pad_y = (y2 - y1) * margin
@@ -125,7 +123,7 @@ def _point_in_box(point: tuple[float, float], xyxy: Iterable[Any], margin: float
 
 
 def _handle_angle(head_xyxy: Iterable[Any], tail_xyxy: Iterable[Any]) -> float:
-    """Return the head-to-tail center line angle from the positive x-axis in degrees."""
+    """返回 head 到 tail 中心点连线与 x 轴正方向的夹角（度）。"""
     head_x, head_y = _center_point(head_xyxy)
     tail_x, tail_y = _center_point(tail_xyxy)
     angle = round(math.degrees(math.atan2(tail_y - head_y, tail_x - head_x)), 1) % 360.0
@@ -135,14 +133,13 @@ def _handle_angle(head_xyxy: Iterable[Any], tail_xyxy: Iterable[Any]) -> float:
 def _sort_reading_order(
     detections: list[dict[str, Any]], row_y_threshold: float
 ) -> tuple[list[dict[str, Any]], list[list[int]]]:
-    """Sort detections left-to-right and top-to-bottom by box top-left coordinates.
+    """按检测框左上角坐标从左到右、从上到下排序。
 
-    Boxes are sorted by their top-left ``y``.  For each new row the smallest
-    remaining ``y`` is used as the row anchor, and every remaining box whose
-    top-left ``y`` differs from that anchor by less than ``row_y_threshold``
-    belongs to the row.  The process repeats for the remaining boxes, then each
-    row is sorted by top-left ``x``.  Returns the ordered detections and the
-    top-left ``y`` of every box in each row, in the same order as the output.
+    先按左上角 ``y`` 值排序。每开始一行时，以剩余检测框中最小的 ``y`` 值
+    作为该行的锚点，所有左上角 ``y`` 与锚点差值小于 ``row_y_threshold``
+    的检测框都属于该行。对剩余检测框重复该过程，再按左上角 ``x`` 值对
+    每一行排序。返回排序后的检测列表，以及输出顺序中每个检测框所在行的
+    左上角 ``y`` 值。
     """
     if not detections:
         return [], []
@@ -164,12 +161,11 @@ def _sort_reading_order(
 
 
 class SwitchDetecter:
-    """YOLO-based switch / indicator-light detector.
+    """基于 YOLO 的开关 / 指示灯检测器。
 
-    The public result mirrors the inspection pipeline detector contract:
-    ``cls_id``, ``xywh``, ``xyxy``, ``objs``, ``values``, ``inspection_type``,
-    ``error_msg`` and ``instrument_readdata``.  ``values`` and ``objs`` are
-    sorted in reading order.
+    公开结果与巡检流水线检测器约定保持一致，包含 ``cls_id``、``xywh``、
+    ``xyxy``、``objs``、``values``、``inspection_type``、``error_msg``
+    和 ``instrument_readdata``。``values`` 与 ``objs`` 均按阅读顺序排序。
     """
 
     def __init__(
@@ -198,7 +194,7 @@ class SwitchDetecter:
         try:
             weight_path = self._resolve_weights(weight_file_name)
             self.model = YOLO(str(weight_path))
-        except Exception as exc:  # noqa: BLE001 - surface model/path failures as a load error
+        except Exception as exc:  # noqa: BLE001 - 将模型/路径加载失败记录为加载错误
             self._load_error = f"{role} could not be loaded: {exc}"
             self.model = None
 
@@ -249,7 +245,7 @@ class SwitchDetecter:
 
     @staticmethod
     def _find_handle(switch: dict[str, Any], handles: list[dict[str, Any]]) -> dict[str, Any] | None:
-        """Return the highest-confidence handle whose center lies inside the switch box."""
+        """返回中心点位于开关框内、置信度最高的手柄检测框。"""
         candidates = [
             handle
             for handle in handles
@@ -258,7 +254,7 @@ class SwitchDetecter:
         return max(candidates, key=lambda handle: handle["confidence"], default=None)
 
     def detect(self, image: Any, item: dict[str, Any] | None = None, item_type: str | None = None) -> dict[str, Any]:
-        """Detect switches / indicator lights and return states and switch angles in reading order."""
+        """检测开关 / 指示灯，并按阅读顺序返回状态和开关角度。"""
         item = item if isinstance(item, dict) else {}
         item_result = self._empty_result(item, item_type, "")
         if self.model is None:
@@ -277,7 +273,7 @@ class SwitchDetecter:
                 imgsz=self.imgsz,
                 verbose=False,
             )
-        except Exception as exc:  # noqa: BLE001 - surface inference failures in the result payload
+        except Exception as exc:  # noqa: BLE001 - 在结果中返回推理失败信息
             item_result.update(
                 {
                     "is_capture_only": True,
@@ -302,8 +298,8 @@ class SwitchDetecter:
             try:
                 cls_id = int(box.cls.item())
                 confidence = _format_confidence_3dp(box.conf.item())
-                # Ultralytics xywh is (center_x, center_y, width, height). The
-                # result contract uses (x, y, width, height), so derive it from xyxy.
+                # Ultralytics 的 xywh 为 (中心 x, 中心 y, 宽, 高)。结果约定使用
+                # (左上角 x, 左上角 y, 宽, 高)，因此根据 xyxy 计算 xywh。
                 xyxy = _as_int_bbox(box.xyxy.tolist()[0])
                 xywh = [xyxy[0], xyxy[1], xyxy[2] - xyxy[0], xyxy[3] - xyxy[1]]
             except (AttributeError, IndexError, TypeError, ValueError):
@@ -329,8 +325,8 @@ class SwitchDetecter:
         skipped_by_size = 0
         reportable: list[dict[str, Any]] = []
         for detection in detections:
-            # Handle boxes are consumed by their switch and are never reported
-            # separately, so min_obj_size must not drop them.
+            # head/tail 检测框会被其所属开关使用，不会单独输出，
+            # 因此 min_obj_size 不能将它们过滤掉。
             if detection["label"] in (HANDLE_HEAD_LABEL, HANDLE_TAIL_LABEL):
                 continue
             if self.min_obj_size > 0 and (
@@ -363,11 +359,11 @@ class SwitchDetecter:
                 error_msg = "No switch detected."
             return self._empty_result(item, item_type, error_msg)
 
-        # Scale the 50 px threshold measured at 1080p to the current image height.
+        # 将 1080p 下 50 像素的行高阈值按当前图像高度缩放。
         row_y_threshold = self._image_height(det_result, image) * ROW_Y_THRESHOLD_PER_1080P / 1080.0
         detections, row_y_values = _sort_reading_order(reportable, row_y_threshold)
-        # values and objs are built from the same ordered detections list, so
-        # values[i] and objs[i] always refer to the same box.
+        # values 和 objs 都基于同一个已排序的检测列表构建，
+        # 因此 values[i] 与 objs[i] 始终对应同一个检测框。
         values = [detection["state"] for detection in detections]
         objs = []
         for detection in detections:
@@ -387,8 +383,8 @@ class SwitchDetecter:
                 )
             objs.append(obj)
 
-        # The result describes the whole reported area, so its bbox is the union
-        # of all reported objects while objs keeps each object separately.
+        # 结果描述整个输出区域的包围框，因此 bbox 是所有输出目标的并集，
+        # 而 objs 保留每个目标各自的检测框。
         xyxy = [
             min(detection["xyxy"][0] for detection in detections),
             min(detection["xyxy"][1] for detection in detections),
@@ -412,7 +408,7 @@ class SwitchDetecter:
     def det_switch(
         self, image: Any, item: dict[str, Any] | None = None, item_type: str | None = None
     ) -> dict[str, Any]:
-        """Alias matching the naming convention used by ``SmokingDetecter``."""
+        """与 ``SmokingDetecter`` 命名习惯保持一致的别名方法。"""
         return self.detect(image, item, item_type)
 
 
@@ -470,7 +466,7 @@ def _draw_result(image: Any, result: dict[str, Any]) -> Any:
         color = _object_color(obj, state)
         cv2.rectangle(vis_image, (x, y), (x + box_width, y + box_height), color, thickness)
 
-        # Draw the head-to-tail line that defines the switch angle.
+        # 绘制用于定义开关角度的 head 到 tail 连线。
         head_center = obj.get("head_center")
         tail_center = obj.get("tail_center")
         if head_center and tail_center:
@@ -481,8 +477,8 @@ def _draw_result(image: Any, result: dict[str, Any]) -> Any:
             cv2.circle(vis_image, head_point, radius, (0, 255, 0), -1)
             cv2.circle(vis_image, tail_point, radius, (0, 0, 255), -1)
 
-        # Draw only the reading-order index on the image; the full label and
-        # state are printed to the console to keep dense switch boxes readable.
+        # 图像上只绘制阅读顺序编号；完整类别和状态打印到控制台，
+        # 避免密集的开关区域显示过于杂乱。
         tag = str(index + 1)
         (tag_width, tag_height), baseline = cv2.getTextSize(tag, cv2.FONT_HERSHEY_SIMPLEX, scale, thickness)
         tag_y = max(y, tag_height + baseline + 2)
@@ -504,7 +500,7 @@ def _draw_result(image: Any, result: dict[str, Any]) -> Any:
             cv2.LINE_AA,
         )
 
-    # Show the values list as a banner, wrapped to fit the image width.
+    # 将 values 列表作为横幅显示，并按图像宽度换行。
     if values:
         chunk_size = 12
         chunks = [values[index : index + chunk_size] for index in range(0, len(values), chunk_size)]
@@ -679,7 +675,7 @@ def main() -> int:
             if result is not None:
                 _print_row_y_values(result)
     else:
-        # Let OpenCV handle RTSP/RTMP/HTTP streams and any other video source.
+        # 交由 OpenCV 处理 RTSP/RTMP/HTTP 流以及其他视频源。
         _process_stream(source, detector, save_dir, args.show)
     return 0
 
