@@ -12,7 +12,7 @@ if __name__ == '__main__':
     # 使用模型
     model.train(
         data=str(ROOT / "yaml_confs/data_det_switch_light.yaml"),
-        epochs=600,
+        epochs=300,
         batch=32,
         cfg=str(ROOT / "yaml_confs/hyp_det_switch_light.yaml"),
         workers=4,
