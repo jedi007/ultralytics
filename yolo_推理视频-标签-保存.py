@@ -22,7 +22,7 @@ OUTPUT_ROOT_DIR = "/data/采集数据/开关/20261207_办公室采集_带标签/
 # None means auto: save to OUTPUT_ROOT_DIR/classes.txt
 CLASSES_TXT_PATH = None
 CONF = 0.2
-IOU = 0.25
+IOU = 0.5
 IMGSZ = [768, 1280]
 DEVICE = None
 SAVE_EMPTY_LABEL = True
@@ -184,6 +184,7 @@ class VideoFrameLabelExporter:
                         iou=iou,
                         imgsz=imgsz,
                         device=device,
+                        agnostic_nms=True,  # 跨类别做NMS，避免不同类别的高IoU框同时保留
                         verbose=False,
                     )
                     result = results[0]
