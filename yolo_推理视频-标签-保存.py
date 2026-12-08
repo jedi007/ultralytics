@@ -15,15 +15,15 @@ VIDEO_EXTENSIONS = {".mp4", ".avi", ".mov", ".mkv", ".flv", ".wmv", ".ts", ".m4v
 # =========================
 # Config (edit as needed)
 # =========================
-MODEL_PATH = "weights/det_instrument_20260910.pt"
+MODEL_PATH = "weights/det_switch_light_261207.pt"
 # 支持传入单个视频文件 或 视频文件夹（自动扫描文件夹下所有视频）
-INPUT_VIDEO_PATH = "/data/采集数据/仪表/20261013_手机录制"
-OUTPUT_ROOT_DIR = "/data/采集数据/仪表/20261013_手机录制_pred"
+INPUT_VIDEO_PATH = "/data/采集数据/开关/20261207_办公室采集_带标签/videos"
+OUTPUT_ROOT_DIR = "/data/采集数据/开关/20261207_办公室采集_带标签/videos_pred"
 # None means auto: save to OUTPUT_ROOT_DIR/classes.txt
 CLASSES_TXT_PATH = None
-CONF = 0.88
-IOU = 0.35
-IMGSZ = [384, 640]
+CONF = 0.2
+IOU = 0.25
+IMGSZ = [768, 1280]
 DEVICE = None
 SAVE_EMPTY_LABEL = True
 
@@ -31,13 +31,13 @@ SAVE_EMPTY_LABEL = True
 # 1: 只有检测到目标才保存
 # 2: 只有未检测到目标才保存
 # 3: 全部帧都保存（原始逻辑）
-SAVE_MODE = 2
+SAVE_MODE = 3
 
 # 新增画面相似度配置
 FRAME_SIMILARITY_THRESHOLD = 0.96  # 相似度阈值，大于该值判定为画面重复跳过推理
 HIST_COMPARE_METHOD = cv2.HISTCMP_CORREL  # 直方图对比算法
-RESIZE_SIMILARITY_W = 640
-RESIZE_SIMILARITY_H = 384  # 缩小图做相似度计算，降低算力消耗
+RESIZE_SIMILARITY_W = 1280
+RESIZE_SIMILARITY_H = 768  # 缩小图做相似度计算，降低算力消耗
 
 
 @dataclass
@@ -116,7 +116,7 @@ class VideoFrameLabelExporter:
         video_stem: str = "",
         conf: float = 0.25,
         iou: float = 0.45,
-        imgsz: list[int] = [384, 640],
+        imgsz: list[int] = [768, 1280],
         device: str | None = None,
         save_empty_label: bool = True,
         save_mode: int = 3,
