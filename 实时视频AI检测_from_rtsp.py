@@ -16,12 +16,12 @@ from ultralytics.utils import TQDM
 # =========================
 # Config (edit as needed)
 # =========================
-MODEL_PATH = "weights/det_instrument_20260817.pt"
+MODEL_PATH = "weights/det_switch_light_261208.pt"
 RTSP_URL = "rtsp://admin:sshw1234@10.42.0.30:554/cam/realmonitor?channel=1&subtype=0"
 RTSP_TRANSPORT = "tcp"  # RTSP 传输协议，可选 "tcp" 或 "udp"
-CONF = 0.55
+CONF = 0.25
 IOU = 0.45
-IMGSZ = [384, 640]
+IMGSZ = [768, 1280]  # 推理输入图像尺寸，建议与训练时一致
 DEVICE = None
 WINDOW_NAME = "YOLO Real-time Detection"
 QUIT_KEY = "q"  # 按 q 退出
@@ -215,7 +215,7 @@ class RealTimeVideoDetector:
         rtsp_transport: str = "tcp",
         conf: float = 0.25,
         iou: float = 0.45,
-        imgsz: list[int] = [384, 640],
+        imgsz: list[int] = [768, 1280],
         device: str | None = None,
         window_name: str = "YOLO Real-time Detection",
         quit_key: str = "q",
