@@ -14,12 +14,12 @@ from ultralytics.utils import TQDM
 # =========================
 # Config (edit as needed)
 # =========================
-MODEL_PATH = "weights/det_instrument_20261013.pt"
-VIDEO_PATH = "/data/采集数据/仪表/办公室/26-08-14/已处理/rtsp_record_2026-08-14-10-50-01.mp4"
+MODEL_PATH = "weights/det_switch_light_261207.pt"
+VIDEO_PATH = "/data/采集数据/开关/20261207_办公室采集_带标签/rtsp_record_2026-12-07-16-53-47.mp4"
 # VIDEO_PATH = "/data/采集数据/仪表/内江化工厂/大华云台录制/rtsp_record_2026-08-26-17-53-58.mp4"
-CONF = 0.55
+CONF = 0.25
 IOU = 0.45
-IMGSZ = [384, 640]
+IMGSZ = [768, 1280]
 DEVICE = None
 WINDOW_NAME = "YOLO Real-time Detection"
 QUIT_KEY = "q"  # 按 q 退出

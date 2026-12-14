@@ -15,15 +15,15 @@ VIDEO_EXTENSIONS = {".mp4", ".avi", ".mov", ".mkv", ".flv", ".wmv", ".ts", ".m4v
 # =========================
 # Config (edit as needed)
 # =========================
-MODEL_PATH = "weights/det_switch_light_261207.pt"
+MODEL_PATH = "weights/det_smog_fire_250811.pt"
 # 支持传入单个视频文件 或 视频文件夹（自动扫描文件夹下所有视频）
-INPUT_VIDEO_PATH = "/data/采集数据/开关/20261207_办公室采集_带标签/videos"
-OUTPUT_ROOT_DIR = "/data/采集数据/开关/20261207_办公室采集_带标签/videos_pred"
+INPUT_VIDEO_PATH = "/data/采集数据/烟火/20261214_火焰灯/videos"
+OUTPUT_ROOT_DIR = "/data/采集数据/烟火/20261214_火焰灯/videos_pred"
 # None means auto: save to OUTPUT_ROOT_DIR/classes.txt
 CLASSES_TXT_PATH = None
 CONF = 0.2
 IOU = 0.5
-IMGSZ = [768, 1280]
+IMGSZ = [384, 640]  # [height, width]
 DEVICE = None
 SAVE_EMPTY_LABEL = True
 
