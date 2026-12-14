@@ -12,8 +12,9 @@ if __name__ == '__main__':
     # 使用模型
     model.train(
         data=str(ROOT / "yaml_confs/data_det_smoke_fire.yaml"),
-        epochs=2,
+        epochs=70,
         batch=32,
+        nbs=64,          # 等效 batch=64，梯度每 2 步累积一次（默认值就是 64，可省略）
         cfg=str(ROOT / "yaml_confs/hyp_det_smoke_fire.yaml"),
         workers=4,
         device=0,
