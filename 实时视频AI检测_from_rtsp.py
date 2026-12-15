@@ -16,7 +16,7 @@ from ultralytics.utils import TQDM
 # =========================
 # Config (edit as needed)
 # =========================
-MODEL_PATH = "weights/det_switch_light_261208.pt"
+MODEL_PATH = "weights/det_smog_fire_261214_s1280.pt"
 RTSP_URL = "rtsp://admin:sshw1234@10.42.0.30:554/cam/realmonitor?channel=1&subtype=0"
 RTSP_TRANSPORT = "tcp"  # RTSP 传输协议，可选 "tcp" 或 "udp"
 CONF = 0.25
@@ -27,6 +27,11 @@ WINDOW_NAME = "YOLO Real-time Detection"
 QUIT_KEY = "q"  # 按 q 退出
 DISPLAY_SCALE = 1.0  # 显示窗口相对原图的缩放比例
 MAX_DISPLAY_FPS = 10.0  # 显示帧率上限，避免播放过快
+
+# 画面帧保存控制（True 开启，False 关闭）
+SAVE_TARGET_FRAMES = True  # 保存检测到目标对象的画面帧
+SAVE_EMPTY_FRAMES = False  # 保存未检测到目标对象的画面帧
+SAVE_FRAMES_DIR = "saved_frames"  # 保存目录
 
 
 POSE_MODE_PATH = "weights/pose_instrument_m_260825.pt"
@@ -194,6 +199,7 @@ class InferenceStats:
     success_frames: int = 0
     failed_frames: int = 0
     total_boxes: int = 0
+    saved_frames: int = 0
 
 
 class RealTimeVideoDetector:
@@ -221,9 +227,16 @@ class RealTimeVideoDetector:
         quit_key: str = "q",
         display_scale: float = 1.0,
         max_display_fps: float = 15.0,
+        save_target_frames: bool = False,
+        save_empty_frames: bool = False,
+        save_frames_dir: str | Path = "saved_frames",
     ) -> InferenceStats:
         if rtsp_transport:
             os.environ["OPENCV_FFMPEG_CAPTURE_OPTIONS"] = f"rtsp_transport;{rtsp_transport}"
+
+        save_dir = Path(save_frames_dir)
+        if save_target_frames or save_empty_frames:
+            save_dir.mkdir(parents=True, exist_ok=True)
 
         capture = LatestFrameCapture(stream_url, rtsp_transport).start()
         if not capture.cap.isOpened():
@@ -278,6 +291,13 @@ class RealTimeVideoDetector:
                     )
                     self.pose_detector.draw_keypoints(annotated_frame, pose_detections)
 
+                    if (box_cnt > 0 and save_target_frames) or (box_cnt == 0 and save_empty_frames):
+                        tag = "target" if box_cnt > 0 else "empty"
+                        timestamp = time.strftime("%Y%m%d_%H%M%S")
+                        save_path = save_dir / f"{timestamp}_frame{frame_index:06d}_{tag}.jpg"
+                        if cv2.imwrite(str(save_path), frame):
+                            stats.saved_frames += 1
+
                     if not window_size_inited:
                         show_w = max(1, int(frame.shape[1] * max(display_scale, 0.1)))
                         show_h = max(1, int(frame.shape[0] * max(display_scale, 0.1)))
@@ -323,6 +343,9 @@ def main() -> None:
         quit_key=QUIT_KEY,
         display_scale=DISPLAY_SCALE,
         max_display_fps=MAX_DISPLAY_FPS,
+        save_target_frames=SAVE_TARGET_FRAMES,
+        save_empty_frames=SAVE_EMPTY_FRAMES,
+        save_frames_dir=SAVE_FRAMES_DIR,
     )
 
     # 结果打印
@@ -330,6 +353,7 @@ def main() -> None:
     print(f"有效推理成功帧: {stats.success_frames}")
     print(f"推理失败帧: {stats.failed_frames}")
     print(f"检测目标总框数: {stats.total_boxes}")
+    print(f"保存画面帧数: {stats.saved_frames}")
     print(f"RTSP 流地址: {RTSP_URL}")
     print("="*50)
 

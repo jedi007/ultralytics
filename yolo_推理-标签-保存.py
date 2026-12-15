@@ -11,14 +11,14 @@ from ultralytics.utils import TQDM
 # =========================
 # Config (edit as needed)
 # =========================
-MODEL_PATH = "weights/det_smog_fire_250811.pt"
-INPUT_DIR = "/data/采集数据/烟火/20261214_火焰灯/images"
-OUTPUT_LABEL_DIR = "/data/采集数据/烟火/20261214_火焰灯/labels"
+MODEL_PATH = "weights/det_smog_fire_261214_s1280.pt"
+INPUT_DIR = "test_images/fire"
+OUTPUT_LABEL_DIR = "test_images/labels"
 # None means auto: save to OUTPUT_LABEL_DIR parent directory as classes.txt
-CLASSES_TXT_PATH = "/data/采集数据/烟火/20261214_火焰灯/classes.txt"
+CLASSES_TXT_PATH = "/data/采集数据/烟火/20261214_烟雾发生器/classes.txt"
 CONF = 0.2
 IOU = 0.5
-IMGSZ = [384, 640]  # [height, width]
+IMGSZ = [768, 1280]  # [height, width]
 DEVICE = None
 
 
