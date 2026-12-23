@@ -15,15 +15,15 @@ VIDEO_EXTENSIONS = {".mp4", ".avi", ".mov", ".mkv", ".flv", ".wmv", ".ts", ".m4v
 # =========================
 # Config (edit as needed)
 # =========================
-MODEL_PATH = "weights/det_smog_fire_250811.pt"
+MODEL_PATH = "weights/det_switch_light_261208.pt"
 # 支持传入单个视频文件 或 视频文件夹（自动扫描文件夹下所有视频）
-INPUT_VIDEO_PATH = "/data/采集数据/烟火/20261214_烟雾发生器/videos"
-OUTPUT_ROOT_DIR = "/data/采集数据/烟火/20261214_烟雾发生器/videos_pred"
+INPUT_VIDEO_PATH = "/data/CVAT_data/开关指示灯/20261223_办公室采集/videos"
+OUTPUT_ROOT_DIR = "/data/CVAT_data/开关指示灯/20261223_办公室采集/videos_pred"
 # None means auto: save to OUTPUT_ROOT_DIR/classes.txt
 CLASSES_TXT_PATH = None
 CONF = 0.2
 IOU = 0.5
-IMGSZ = [384, 640]  # [height, width]
+IMGSZ = [768, 1280]  # [height, width]
 DEVICE = None
 SAVE_EMPTY_LABEL = True
 
@@ -52,7 +52,7 @@ class InferenceStats:
 class VideoFrameLabelExporter:
     """Run inference on each video frame and save images plus YOLO-format labels."""
 
-    def __init__(self, model_path: str | Path = "det_person_helmet_250821.pt") -> None:
+    def __init__(self, model_path: str | Path = MODEL_PATH) -> None:
         self.model_path = Path(model_path)
         if not self.model_path.exists():
             raise FileNotFoundError(f"模型文件不存在: {self.model_path}")
@@ -116,7 +116,7 @@ class VideoFrameLabelExporter:
         video_stem: str = "",
         conf: float = 0.25,
         iou: float = 0.45,
-        imgsz: list[int] = [768, 1280],
+        imgsz: list[int] = IMGSZ,
         device: str | None = None,
         save_empty_label: bool = True,
         save_mode: int = 3,

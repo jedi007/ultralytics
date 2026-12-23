@@ -11,11 +11,11 @@ from ultralytics.utils import TQDM
 # =========================
 # Config (edit as needed)
 # =========================
-MODEL_PATH = "weights/det_smog_fire_261214_s1280.pt"
-INPUT_DIR = "test_images/fire"
-OUTPUT_LABEL_DIR = "test_images/labels"
+MODEL_PATH = "weights/det_switch_light_261208.pt"
+INPUT_DIR = "/data/采集数据/开关/20261223_办公室采集/images"
+OUTPUT_LABEL_DIR = "/data/采集数据/开关/20261223_办公室采集/labels"
 # None means auto: save to OUTPUT_LABEL_DIR parent directory as classes.txt
-CLASSES_TXT_PATH = "/data/采集数据/烟火/20261214_烟雾发生器/classes.txt"
+CLASSES_TXT_PATH = "/data/清洗cache/cache/安全帽测试/classes.txt"
 CONF = 0.2
 IOU = 0.5
 IMGSZ = [768, 1280]  # [height, width]
@@ -35,7 +35,7 @@ class YoloLabelExporter:
 
 	IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".bmp", ".tif", ".tiff", ".webp"}
 
-	def __init__(self, model_path: str | Path = "det_person_helmet_250821.pt") -> None:
+	def __init__(self, model_path: str | Path = "det_switch_light_261208.pt") -> None:
 		self.model_path = Path(model_path)
 		if not self.model_path.exists():
 			raise FileNotFoundError(f"模型文件不存在: {self.model_path}")
@@ -92,7 +92,7 @@ class YoloLabelExporter:
 		output_label_dir: str | Path,
 		conf: float = 0.25,
 		iou: float = 0.45,
-		imgsz: list[int] = [384, 640],
+		imgsz: list[int] = [768, 1280],
 		device: str | None = None,
 	) -> InferenceStats:
 		images = list(self._iter_images(input_dir))
