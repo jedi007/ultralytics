@@ -1,0 +1,10 @@
+# Ultralytics 🚀 AGPL-3.0 License - https://ultralytics.com/license
+
+# 20261224 烟雾火焰比赛微调数据集（增强版）
+path: /data/CVAT_data/烟雾火焰/20261224_比赛微调_aug
+train: images
+val: images
+
+names:
+  0: smoke
+  1: fire
